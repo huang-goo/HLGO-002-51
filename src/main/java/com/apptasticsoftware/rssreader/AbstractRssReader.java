@@ -713,7 +713,15 @@ public abstract class AbstractRssReader<C extends Channel, I extends Item> {
                 xmlInputFactory.setProperty(XMLInputFactory.IS_NAMESPACE_AWARE, false);
 
                 for (FeedFilter feedFilter : Optional.ofNullable(feedFilters).orElse(List.of())) {
-                    is = feedFilter.filter(is);
+                    try {
+                        is = feedFilter.filter(is);
+                    } catch (RuntimeException e) {
+                        if (LOGGER.isLoggable(Level.WARNING)) {
+                            LOGGER.log(Level.WARNING,
+                                    String.format("Feed filter %s failed, skipping it. Message: %s",
+                                            feedFilter.getClass().getName(), e.getMessage()), e);
+                        }
+                    }
                 }
 
                 reader = xmlInputFactory.createXMLStreamReader(is);
